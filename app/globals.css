@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5f6f2;
+  --foreground: #17201b;
+  --card: #ffffff;
+  --card-foreground: #17201b;
+  --primary: #1f4d3a;
+  --primary-foreground: #f5f6f2;
+  --accent: #d99a1e;
+  --accent-foreground: #17201b;
+  --muted: #e7eae3;
+  --muted-foreground: #56615a;
+  --border: #d9ddd4;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --radius-lg: var(--radius);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-2 focus:outline-offset-1 focus:outline-primary;
+}
+@utility label {
+  @apply text-sm font-medium text-foreground;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+}
+@utility btn-primary {
+  @apply btn bg-primary text-primary-foreground hover:bg-primary/90;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-accent-foreground hover:bg-accent/90;
+}
+@utility btn-outline {
+  @apply btn border border-border bg-card text-foreground hover:bg-muted;
+}
+@utility btn-danger {
+  @apply btn border border-destructive/30 bg-card text-destructive hover:bg-destructive hover:text-destructive-foreground;
+}

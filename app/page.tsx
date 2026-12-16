@@ -5,8 +5,8 @@ import { SearchForm } from "@/components/search-form";
 import { CATEGORIES } from "@/lib/constants";
 import { searchListings } from "@/lib/queries";
 
-export default function HomePage() {
-  const latest = searchListings({}).slice(0, 6);
+export default async function HomePage() {
+  const latest = (await searchListings({})).slice(0, 6);
 
   return (
     <>

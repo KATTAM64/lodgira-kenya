@@ -20,7 +20,7 @@ export default async function ListingsPage({ searchParams }: PageProps<"/listing
     min: pick(sp.min),
     max: pick(sp.max),
   };
-  const results = searchListings(params);
+  const results = await searchListings(params);
   const heading = params.category ? categoryLabel(params.category) : "All listings";
 
   return (

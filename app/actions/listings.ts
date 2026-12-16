@@ -11,6 +11,14 @@ import {
   MAX_PHOTO_BYTES,
   MAX_PHOTOS,
 } from "@/lib/constants";
+import {
+  deletePersistentListing,
+  deleteListingPhotos,
+  getPersistentListing,
+  savePersistentListing,
+  updatePersistentListing,
+  uploadListingPhoto,
+} from "@/lib/persistent-listings";
 import { db, newId, type Listing } from "@/lib/store";
 import type { FormState } from "./auth";
 
@@ -69,13 +77,13 @@ async function savePhotos(formData: FormData, existingCount: number) {
   const urls: string[] = [];
   for (const file of files) {
     const id = newId();
-    db.photos.set(id, { id, contentType: file.type, data: Buffer.from(await file.arrayBuffer()) });
-    urls.push(`/api/photos/${id}`);
+    urls.push(await uploadListingPhoto(id, file));
   }
   return { urls } as const;
 }
 
-function deletePhotoBlobs(urls: string[]) {
+async function deletePhotoBlobs(urls: string[]) {
+  await deleteListingPhotos(urls);
   for (const url of urls) {
     const id = url.match(/^\/api\/photos\/(.+)$/)?.[1];
     if (id) db.photos.delete(id);
@@ -100,13 +108,14 @@ export async function createListing(_prev: FormState, formData: FormData): Promi
     createdAt: now,
     updatedAt: now,
   };
-  db.listings.set(listing.id, listing);
+  await savePersistentListing(listing);
   redirect("/dashboard?created=1");
 }
 
 export async function updateListing(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
-  const listing = db.listings.get(String(formData.get("id")));
+  const id = String(formData.get("id"));
+  const listing = db.listings.get(id) ?? (await getPersistentListing(id));
   if (!listing) return { error: "Listing not found." };
 
   const parsed = parseListing(formData);
@@ -119,19 +128,22 @@ export async function updateListing(_prev: FormState, formData: FormData): Promi
 
   const status = formData.get("status");
   const availability = formData.get("availability");
-  deletePhotoBlobs(listing.photos.filter((p) => remove.has(p)));
+  await deletePhotoBlobs(listing.photos.filter((p) => remove.has(p)));
   Object.assign(listing, parsed.data, {
     photos: [...kept, ...photos.urls],
     status: status === "approved" || status === "rejected" || status === "pending" ? status : listing.status,
     availability: availability === "rented" ? "rented" : "available",
     updatedAt: Date.now(),
   });
+  if (db.listings.has(listing.id)) db.listings.set(listing.id, listing);
+  else await updatePersistentListing(listing.id, listing);
   redirect("/admin?tab=listings");
 }
 
 async function ownedListing(formData: FormData) {
   const user = await requireUser();
-  const listing = db.listings.get(String(formData.get("id")));
+  const id = String(formData.get("id"));
+  const listing = db.listings.get(id) ?? (await getPersistentListing(id));
   if (!listing || (listing.ownerId !== user.id && user.role !== "admin")) return null;
   return listing;
 }
@@ -141,14 +153,16 @@ export async function toggleAvailability(formData: FormData) {
   if (!listing) return;
   listing.availability = listing.availability === "available" ? "rented" : "available";
   listing.updatedAt = Date.now();
+  if (!db.listings.has(listing.id)) await updatePersistentListing(listing.id, listing);
   revalidatePath("/dashboard");
 }
 
 export async function deleteListing(formData: FormData) {
   const listing = await ownedListing(formData);
   if (!listing) return;
-  deletePhotoBlobs(listing.photos);
+  await deletePhotoBlobs(listing.photos);
   db.listings.delete(listing.id);
+  await deletePersistentListing(listing.id);
   for (const [id, m] of db.messages) if (m.listingId === listing.id) db.messages.delete(id);
   revalidatePath("/dashboard");
   revalidatePath("/admin");
@@ -156,10 +170,12 @@ export async function deleteListing(formData: FormData) {
 
 export async function setListingStatus(formData: FormData) {
   await requireAdmin();
-  const listing = db.listings.get(String(formData.get("id")));
+  const id = String(formData.get("id"));
+  const listing = db.listings.get(id) ?? (await getPersistentListing(id));
   const status = formData.get("status");
   if (!listing || (status !== "approved" && status !== "rejected")) return;
   listing.status = status;
   listing.updatedAt = Date.now();
+  if (!db.listings.has(listing.id)) await updatePersistentListing(listing.id, listing);
   revalidatePath("/admin");
 }

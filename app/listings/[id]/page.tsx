@@ -11,14 +11,14 @@ import { formatDate, formatPrice, whatsappLink } from "@/lib/format";
 import { getListing, getUser } from "@/lib/queries";
 
 export async function generateMetadata({ params }: PageProps<"/listings/[id]">): Promise<Metadata> {
-  const listing = getListing((await params).id);
+  const listing = await getListing((await params).id);
   if (!listing || listing.status !== "approved") return { title: "Listing" };
   return { title: listing.title, description: listing.description.slice(0, 160) };
 }
 
 export default async function ListingPage({ params }: PageProps<"/listings/[id]">) {
   const { id } = await params;
-  const listing = getListing(id);
+  const listing = await getListing(id);
   const viewer = await getCurrentUser();
   const isOwner = viewer?.id === listing?.ownerId;
   const isAdmin = viewer?.role === "admin";

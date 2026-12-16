@@ -16,7 +16,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
   const messageDetails = await Promise.all(
     messages.map(async (message) => ({
       message,
-      listing: getListing(message.listingId),
+      listing: await getListing(message.listingId),
       other: await getUser(showSent ? message.toUserId : message.fromUserId),
     })),
   );

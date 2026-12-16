@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Edit listing" };
 
 export default async function AdminEditListingPage({ params }: PageProps<"/admin/listings/[id]/edit">) {
   await requireAdmin();
-  const listing = getListing((await params).id);
+  const listing = await getListing((await params).id);
   if (!listing) notFound();
 
   return (

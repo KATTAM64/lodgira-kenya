@@ -73,7 +73,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const { tab: rawTab } = await searchParams;
   const tab = TABS.some((t) => t.key === rawTab) ? (rawTab as (typeof TABS)[number]["key"]) : "pending";
   const s = await stats();
-  const listings = allListings();
+  const listings = await allListings();
   const users = tab === "users" ? await allUsers() : [];
   const pending = listings.filter((l) => l.status === "pending");
 

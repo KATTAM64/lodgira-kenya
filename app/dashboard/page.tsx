@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "My listings" };
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const user = await requireUser();
   const { created } = await searchParams;
-  const listings = listingsByOwner(user.id);
+  const listings = await listingsByOwner(user.id);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">

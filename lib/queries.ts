@@ -1,5 +1,6 @@
 import { db, type Listing } from "./store";
 import { findUserById, getPersistentUsers } from "./persistent-users";
+import { getPersistentListing, getPersistentListings } from "./persistent-listings";
 
 export interface SearchParams {
   q?: string;
@@ -13,11 +14,11 @@ function byNewest(a: Listing, b: Listing) {
   return b.createdAt - a.createdAt;
 }
 
-export function searchListings(params: SearchParams) {
+export async function searchListings(params: SearchParams) {
   const q = params.q?.trim().toLowerCase();
   const min = Number(params.min) || 0;
   const max = Number(params.max) || Infinity;
-  return [...db.listings.values()]
+  return (await allListings())
     .filter((l) => l.status === "approved" && l.availability === "available")
     .filter((l) => !params.county || l.county === params.county)
     .filter((l) => !params.category || l.category === params.category)
@@ -28,16 +29,21 @@ export function searchListings(params: SearchParams) {
     .sort(byNewest);
 }
 
-export function getListing(id: string) {
-  return db.listings.get(id) ?? null;
+export async function getListing(id: string) {
+  return db.listings.get(id) ?? (await getPersistentListing(id));
 }
 
-export function listingsByOwner(ownerId: string) {
-  return [...db.listings.values()].filter((l) => l.ownerId === ownerId).sort(byNewest);
+export async function listingsByOwner(ownerId: string) {
+  return (await allListings()).filter((l) => l.ownerId === ownerId).sort(byNewest);
 }
 
-export function allListings() {
-  return [...db.listings.values()].sort(byNewest);
+export async function allListings() {
+  const persistentListings = await getPersistentListings();
+  const listingsById = new Map([
+    ...db.listings,
+    ...persistentListings.map((listing) => [listing.id, listing] as const),
+  ]);
+  return [...listingsById.values()].sort(byNewest);
 }
 
 export async function getUser(id: string) {
@@ -65,7 +71,7 @@ export function unreadCount(userId: string) {
 }
 
 export async function stats() {
-  const listings = [...db.listings.values()];
+  const listings = await allListings();
   return {
     users: (await allUsers()).length,
     listings: listings.length,

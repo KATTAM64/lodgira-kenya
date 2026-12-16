@@ -20,8 +20,6 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      RCLONE_CONFIG: ${{ runner.temp }}/rclone.conf
-      BACKUP_DIRECTORY: ${{ runner.temp }}/lodgira-backup
     steps:
       - uses: actions/checkout@v4
 
@@ -48,13 +46,14 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          printf '%s' "$RCLONE_CONFIG_CONTENT" > "$RCLONE_CONFIG"
-          rclone listremotes --config "$RCLONE_CONFIG" | grep -Fx 'lodgira-backup:'
+          printf '%s' "$RCLONE_CONFIG_CONTENT" > "$RUNNER_TEMP/rclone.conf"
+          rclone listremotes --config "$RUNNER_TEMP/rclone.conf" | grep -Fx 'lodgira-backup:'
 
       - name: Export Supabase database and listing photos
         shell: bash
         run: |
           set -euo pipefail
+          export BACKUP_DIRECTORY="$RUNNER_TEMP/lodgira-backup"
           mkdir -p "$BACKUP_DIRECTORY"
           pg_dump "$SUPABASE_DB_URL" \
             --format=custom \
@@ -76,10 +75,10 @@ jobs:
           archive_name="lodgira-backup-$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
           tar -czf "$RUNNER_TEMP/$archive_name" -C "$BACKUP_DIRECTORY" .
           rclone copyto "$RUNNER_TEMP/$archive_name" "lodgira-backup:$archive_name" \
-            --config "$RCLONE_CONFIG" \
+            --config "$RUNNER_TEMP/rclone.conf" \
             --retries 3 \
             --low-level-retries 10
-          if ! rclone lsf "lodgira-backup:" --files-only --config "$RCLONE_CONFIG" | grep -Fxq "$archive_name"; then
+          if ! rclone lsf "lodgira-backup:" --files-only --config "$RUNNER_TEMP/rclone.conf" | grep -Fxq "$archive_name"; then
             echo "Backup upload could not be verified in Google Drive." >&2
             exit 1
           fi
@@ -88,6 +87,6 @@ jobs:
       - name: Retain 90 days of backups
         run: |
           rclone delete "lodgira-backup:" \
-            --config "$RCLONE_CONFIG" \
+            --config "$RUNNER_TEMP/rclone.conf" \
             --min-age 2160h \
             --include 'lodgira-backup-*.tar.gz'

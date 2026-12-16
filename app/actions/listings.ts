@@ -19,7 +19,6 @@ import {
   updatePersistentListing,
   uploadListingPhoto,
 } from "@/lib/persistent-listings";
-import { deletePersistentMessagesForListing } from "@/lib/persistent-messages";
 import { db, newId, type Listing } from "@/lib/store";
 import type { FormState } from "./auth";
 
@@ -164,8 +163,6 @@ export async function deleteListing(formData: FormData) {
   await deletePhotoBlobs(listing.photos);
   db.listings.delete(listing.id);
   await deletePersistentListing(listing.id);
-  await deletePersistentMessagesForListing(listing.id);
-  for (const [id, m] of db.messages) if (m.listingId === listing.id) db.messages.delete(id);
   revalidatePath("/dashboard");
   revalidatePath("/admin");
 }

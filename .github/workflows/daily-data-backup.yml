@@ -1,0 +1,93 @@
+name: Daily encrypted data backup
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-data-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      RCLONE_CONFIG: ${{ runner.temp }}/rclone.conf
+      BACKUP_DIRECTORY: ${{ runner.temp }}/lodgira-backup
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate backup configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$SUPABASE_URL" ]] || { echo "SUPABASE_URL secret is missing." >&2; exit 1; }
+          [[ -n "$SUPABASE_SERVICE_ROLE_KEY" ]] || { echo "SUPABASE_SERVICE_ROLE_KEY secret is missing." >&2; exit 1; }
+          [[ -n "$SUPABASE_DB_URL" ]] || { echo "SUPABASE_DB_URL secret is missing." >&2; exit 1; }
+          [[ -n "$RCLONE_CONFIG_CONTENT" ]] || { echo "RCLONE_CONFIG secret is missing." >&2; exit 1; }
+        env:
+          RCLONE_CONFIG_CONTENT: ${{ secrets.RCLONE_CONFIG }}
+
+      - name: Install PostgreSQL client and rclone
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends postgresql-client rclone
+
+      - name: Configure encrypted Google Drive remote
+        shell: bash
+        env:
+          RCLONE_CONFIG_CONTENT: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$RCLONE_CONFIG_CONTENT" > "$RCLONE_CONFIG"
+          rclone listremotes --config "$RCLONE_CONFIG" | grep -Fx 'lodgira-backup:'
+
+      - name: Export Supabase database and listing photos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$BACKUP_DIRECTORY"
+          pg_dump "$SUPABASE_DB_URL" \
+            --format=custom \
+            --data-only \
+            --no-owner \
+            --no-acl \
+            --table=public.users \
+            --table=public.listings \
+            --table=public.messages \
+            --file="$BACKUP_DIRECTORY/database.dump"
+          test -s "$BACKUP_DIRECTORY/database.dump"
+          node scripts/backup-supabase-storage.mjs
+
+      - name: Encrypt and upload backup to Google Drive
+        id: upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive_name="lodgira-backup-$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
+          tar -czf "$RUNNER_TEMP/$archive_name" -C "$BACKUP_DIRECTORY" .
+          rclone copyto "$RUNNER_TEMP/$archive_name" "lodgira-backup:$archive_name" \
+            --config "$RCLONE_CONFIG" \
+            --retries 3 \
+            --low-level-retries 10
+          if ! rclone lsf "lodgira-backup:" --files-only --config "$RCLONE_CONFIG" | grep -Fxq "$archive_name"; then
+            echo "Backup upload could not be verified in Google Drive." >&2
+            exit 1
+          fi
+          echo "archive_name=$archive_name" >> "$GITHUB_OUTPUT"
+
+      - name: Retain 90 days of backups
+        run: |
+          rclone delete "lodgira-backup:" \
+            --config "$RCLONE_CONFIG" \
+            --min-age 2160h \
+            --include 'lodgira-backup-*.tar.gz'

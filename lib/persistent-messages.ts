@@ -73,19 +73,15 @@ export async function getPersistentMessagesForUser(userId: string): Promise<Mess
   );
 }
 
-export async function getPersistentMessageForRecipient(
+export async function getPersistentMessageForUser(
   messageId: string,
-  recipientId: string,
+  userId: string,
 ): Promise<Message | null> {
-  const query = new URLSearchParams({
-    select: "*",
-    id: `eq.${messageId}`,
-    to_user_id: `eq.${recipientId}`,
-    limit: "1",
-  });
+  const query = new URLSearchParams({ select: "*", id: `eq.${messageId}`, limit: "1" });
   const response = await request(`?${query}`);
   const rows = (await response.json()) as MessageRow[];
-  return rows[0] ? toMessage(rows[0]) : null;
+  const message = rows[0] ? toMessage(rows[0]) : null;
+  return message && (message.fromUserId === userId || message.toUserId === userId) ? message : null;
 }
 
 export async function createPersistentMessage(message: Message): Promise<void> {
@@ -116,9 +112,4 @@ export async function markPersistentMessagesRead(
     headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({ read_at: readAt }),
   });
-}
-
-export async function deletePersistentMessagesForListing(listingId: string): Promise<void> {
-  const query = new URLSearchParams({ listing_id: `eq.${listingId}` });
-  await request(`?${query}`, { method: "DELETE" });
 }

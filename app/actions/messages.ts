@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getListing } from "@/lib/queries";
 import {
   createPersistentMessage,
-  getPersistentMessageForRecipient,
+  getPersistentMessageForUser,
   markPersistentMessagesRead,
 } from "@/lib/persistent-messages";
 import { db, newId, type Message } from "@/lib/store";
@@ -47,11 +47,11 @@ export async function replyToMessage(_prev: FormState, formData: FormData): Prom
   const messageId = formData.get("messageId");
   if (typeof messageId !== "string" || !messageId) return { error: "This message can't be replied to." };
 
-  const original =
-    db.messages.get(messageId) ?? (await getPersistentMessageForRecipient(messageId, user.id));
-  if (!original || original.toUserId !== user.id || original.fromUserId === user.id) {
+  const original = db.messages.get(messageId) ?? (await getPersistentMessageForUser(messageId, user.id));
+  if (!original || (original.fromUserId !== user.id && original.toUserId !== user.id)) {
     return { error: "This message is no longer available to reply to." };
   }
+  const recipientId = original.fromUserId === user.id ? original.toUserId : original.fromUserId;
 
   const body = String(formData.get("body") ?? "").trim();
   if (body.length < 2) return { error: "Write a reply first." };
@@ -61,7 +61,7 @@ export async function replyToMessage(_prev: FormState, formData: FormData): Prom
     id: newId(),
     listingId: original.listingId,
     fromUserId: user.id,
-    toUserId: original.fromUserId,
+    toUserId: recipientId,
     body,
     createdAt: Date.now(),
     readAt: null,

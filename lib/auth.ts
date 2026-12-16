@@ -65,12 +65,6 @@ export async function requireUser() {
   return user;
 }
 
-export async function requireVerifiedUser() {
-  const user = await requireUser();
-  if (!user.verified) redirect("/verify");
-  return user;
-}
-
 export async function requireAdmin() {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/");
@@ -78,5 +72,5 @@ export async function requireAdmin() {
 }
 
 export function publicUser(user: User) {
-  return { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role, verified: user.verified };
+  return { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role };
 }

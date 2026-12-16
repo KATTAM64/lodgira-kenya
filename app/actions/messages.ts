@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser, requireVerifiedUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { db, newId } from "@/lib/store";
 import type { FormState } from "./auth";
 
 export async function sendMessage(_prev: FormState, formData: FormData): Promise<FormState> {
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
   if (!(await rateLimit("message", 30))) return { error: "You're sending messages too quickly. Try again later." };
 
   const listing = db.listings.get(String(formData.get("listingId")));

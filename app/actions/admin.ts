@@ -22,7 +22,6 @@ export async function updateUser(_prev: FormState, formData: FormData): Promise<
 
   user.name = parsed.data.name;
   user.phone = parsed.data.phone.replace(/\s/g, "");
-  user.verified = formData.get("verified") === "on";
   user.suspended = user.role === "admin" ? false : formData.get("suspended") === "on";
   if (user.suspended) {
     for (const [token, s] of db.sessions) if (s.userId === user.id) db.sessions.delete(token);
@@ -38,13 +37,5 @@ export async function toggleSuspend(formData: FormData) {
   if (user.suspended) {
     for (const [token, s] of db.sessions) if (s.userId === user.id) db.sessions.delete(token);
   }
-  revalidatePath("/admin");
-}
-
-export async function markVerified(formData: FormData) {
-  await requireAdmin();
-  const user = db.users.get(String(formData.get("id")));
-  if (!user) return;
-  user.verified = true;
   revalidatePath("/admin");
 }

@@ -10,7 +10,6 @@ export interface User {
   phone: string;
   passwordHash: string;
   role: Role;
-  verified: boolean;
   suspended: boolean;
   createdAt: number;
 }
@@ -19,14 +18,6 @@ export interface Session {
   token: string;
   userId: string;
   expiresAt: number;
-}
-
-export interface Otp {
-  userId: string;
-  code: string;
-  channel: "email" | "phone";
-  expiresAt: number;
-  attempts: number;
 }
 
 export type ListingStatus = "pending" | "approved" | "rejected";
@@ -80,7 +71,6 @@ export interface Photo {
 interface Db {
   users: Map<string, User>;
   sessions: Map<string, Session>;
-  otps: Map<string, Otp>;
   listings: Map<string, Listing>;
   messages: Map<string, Message>;
   photos: Map<string, Photo>;
@@ -95,7 +85,6 @@ function createDb(): Db {
   const db: Db = {
     users: new Map(),
     sessions: new Map(),
-    otps: new Map(),
     listings: new Map(),
     messages: new Map(),
     photos: new Map(),
@@ -114,7 +103,6 @@ function seed(db: Db) {
     // Random unusable hash: the demo host owns sample listings but cannot sign in.
     passwordHash: `disabled:${randomBytes(16).toString("hex")}`,
     role: "user",
-    verified: true,
     suspended: false,
     createdAt: Date.now(),
   };

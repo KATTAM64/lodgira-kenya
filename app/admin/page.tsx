@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { markVerified, toggleSuspend } from "@/app/actions/admin";
+import { toggleSuspend } from "@/app/actions/admin";
 import { deleteListing, setListingStatus } from "@/app/actions/listings";
 import { ConfirmButton } from "@/components/confirm-button";
 import { StatusBadge } from "@/components/status-badge";
@@ -160,11 +160,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1.5">
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-xs font-semibold ${u.verified ? "bg-primary/10 text-primary" : "bg-accent/20"}`}
-                      >
-                        {u.verified ? "Verified" : "Unverified"}
-                      </span>
                       {u.suspended && (
                         <span className="rounded-md bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
                           Suspended
@@ -174,14 +169,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
-                      {!u.verified && (
-                        <form action={markVerified}>
-                          <input type="hidden" name="id" value={u.id} />
-                          <button type="submit" className="btn-outline px-3 py-1.5 text-xs">
-                            Verify
-                          </button>
-                        </form>
-                      )}
                       {u.role !== "admin" && (
                         <form action={toggleSuspend}>
                           <input type="hidden" name="id" value={u.id} />

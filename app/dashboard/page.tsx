@@ -5,7 +5,7 @@ import { deleteListing, toggleAvailability } from "@/app/actions/listings";
 import { ConfirmButton } from "@/components/confirm-button";
 import { PhotoPlaceholder } from "@/components/photo-placeholder";
 import { StatusBadge } from "@/components/status-badge";
-import { requireVerifiedUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { categoryLabel } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import { listingsByOwner } from "@/lib/queries";
@@ -13,7 +13,7 @@ import { listingsByOwner } from "@/lib/queries";
 export const metadata: Metadata = { title: "My listings" };
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
   const { created } = await searchParams;
   const listings = listingsByOwner(user.id);
 

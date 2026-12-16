@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { createListing } from "@/app/actions/listings";
 import { ListingForm } from "@/components/listing-form";
-import { requireVerifiedUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "New listing" };
 
 export default async function NewListingPage() {
-  await requireVerifiedUser();
+  await requireUser();
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
       <div className="flex flex-col gap-1">

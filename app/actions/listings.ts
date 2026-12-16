@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin, requireUser, requireVerifiedUser } from "@/lib/auth";
+import { requireAdmin, requireUser } from "@/lib/auth";
 import {
   ALLOWED_PHOTO_TYPES,
   CATEGORY_VALUES,
@@ -83,7 +83,7 @@ function deletePhotoBlobs(urls: string[]) {
 }
 
 export async function createListing(_prev: FormState, formData: FormData): Promise<FormState> {
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
   const parsed = parseListing(formData);
   if ("error" in parsed) return { error: parsed.error };
   const photos = await savePhotos(formData, 0);

@@ -11,7 +11,7 @@ export default async function AdminEditUserPage({ params }: PageProps<"/admin/us
   await requireAdmin();
   const user = getUser((await params).id);
   if (!user) notFound();
-  const safe = { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role, verified: user.verified, suspended: user.suspended, createdAt: user.createdAt };
+  const safe = { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role, suspended: user.suspended, createdAt: user.createdAt };
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-8">

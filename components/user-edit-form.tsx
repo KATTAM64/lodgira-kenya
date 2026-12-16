@@ -7,7 +7,7 @@ import { FormAlert, SubmitButton } from "./submit-button";
 export function UserEditForm({
   user,
 }: {
-  user: { id: string; name: string; email: string; phone: string; role: string; verified: boolean; suspended: boolean };
+  user: { id: string; name: string; email: string; phone: string; role: string; suspended: boolean };
 }) {
   const [state, action] = useActionState(updateUser, {});
   const isAdmin = user.role === "admin";
@@ -31,10 +31,6 @@ export function UserEditForm({
         </label>
         <input id="phone" name="phone" type="tel" defaultValue={user.phone} required className="field" />
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="verified" defaultChecked={user.verified} className="size-4 accent-primary" />
-        Verified
-      </label>
       <label className={`flex items-center gap-2 text-sm ${isAdmin ? "text-muted-foreground" : ""}`}>
         <input
           type="checkbox"

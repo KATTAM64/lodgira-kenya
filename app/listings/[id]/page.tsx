@@ -137,15 +137,13 @@ export default async function ListingPage({ params }: PageProps<"/listings/[id]"
                 </Link>
                 .
               </p>
-            ) : viewer?.verified ? (
+            ) : viewer ? (
               <MessageForm listingId={listing.id} />
             ) : (
               <div className="flex flex-col gap-3">
-                <p className="text-sm text-muted-foreground">
-                  {viewer ? "Verify your account to message the owner." : "Log in to send the owner a private message."}
-                </p>
-                <Link href={viewer ? "/verify" : `/login?next=/listings/${listing.id}`} className="btn-outline">
-                  {viewer ? "Verify account" : "Log in to message"}
+                <p className="text-sm text-muted-foreground">Log in to send the owner a private message.</p>
+                <Link href={`/login?next=/listings/${listing.id}`} className="btn-outline">
+                  Log in to message
                 </Link>
               </div>
             )}

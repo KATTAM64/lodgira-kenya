@@ -23,10 +23,15 @@ class UserStorageError extends Error {
 }
 
 function getConfig() {
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const projectRef = process.env.SUPABASE_PROJECT_REF?.trim();
+  const url =
+    process.env.SUPABASE_URL?.trim().replace(/\/$/, "") ||
+    (projectRef ? `https://${projectRef}.supabase.co` : "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) {
-    throw new Error("User storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+    throw new Error(
+      "User storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or SUPABASE_PROJECT_REF and SUPABASE_SECRET_KEY.",
+    );
   }
   return { url: `${url}/rest/v1/users`, key };
 }
@@ -46,15 +51,15 @@ function toUser(row: UserRow): User {
 
 async function request(path: string, init: RequestInit = {}) {
   const { url, key } = getConfig();
+  const headers = new Headers(init.headers);
+  headers.set("apikey", key);
+  headers.set("Content-Type", "application/json");
+  if (!key.startsWith("sb_secret_")) headers.set("Authorization", `Bearer ${key}`);
+
   const response = await fetch(`${url}${path}`, {
     ...init,
     cache: "no-store",
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      ...init.headers,
-    },
+    headers,
   });
 
   if (!response.ok) {

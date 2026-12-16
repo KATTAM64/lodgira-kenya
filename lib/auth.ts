@@ -47,9 +47,9 @@ export async function destroySession() {
 }
 
 function sessionSecret() {
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!secret) {
-    throw new Error("User storage is not configured. Set SUPABASE_SERVICE_ROLE_KEY.");
+    throw new Error("User storage is not configured. Set SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY.");
   }
   return secret;
 }

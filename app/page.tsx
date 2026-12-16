@@ -82,6 +82,26 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+
+        <section
+          aria-labelledby="contact-heading"
+          className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex flex-col gap-1">
+            <h2 id="contact-heading" className="text-2xl font-bold">
+              Contact us
+            </h2>
+            <p className="text-sm text-muted-foreground">Questions about Lodgira? Get in touch.</p>
+          </div>
+          <div className="flex flex-col gap-2 text-sm sm:items-end">
+            <a className="font-semibold text-primary underline" href="mailto:lodgirakenya@gmail.com">
+              lodgirakenya@gmail.com
+            </a>
+            <a className="font-semibold text-primary underline" href="tel:+254736094379">
+              +254 736 094 379
+            </a>
+          </div>
+        </section>
       </div>
     </>
   );

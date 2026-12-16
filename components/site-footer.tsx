@@ -25,7 +25,13 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-primary-foreground/15 py-4 text-center text-xs text-primary-foreground/70">
-        {"Demo storage: data resets when the server restarts. Connect a database to keep it."}
+        <a href="mailto:lodgirakenya@gmail.com" className="hover:underline">
+          Contact: lodgirakenya@gmail.com
+        </a>
+        {" · "}
+        <a href="tel:+254736094379" className="hover:underline">
+          +254 736 094 379
+        </a>
       </div>
     </footer>
   );

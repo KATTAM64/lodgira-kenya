@@ -12,6 +12,10 @@ export type Category = (typeof CATEGORIES)[number]["value"];
 
 export const CATEGORY_VALUES = CATEGORIES.map((c) => c.value) as [Category, ...Category[]];
 
+export const SUPPORT_EMAIL = "lodgirakenya@gmail.com";
+export const SUPPORT_PHONE = "+254736094379";
+export const SUPPORT_PHONE_DISPLAY = "+254 736 094 379";
+
 export function categoryLabel(value: string) {
   return CATEGORIES.find((c) => c.value === value)?.label ?? value;
 }

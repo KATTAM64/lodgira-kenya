@@ -1,8 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ListingCard } from "@/components/listing-card";
+import { CATEGORIES, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/lib/constants";
 import { SearchForm } from "@/components/search-form";
-import { CATEGORIES } from "@/lib/constants";
 import { searchListings } from "@/lib/queries";
 
 export default async function HomePage() {
@@ -94,11 +94,11 @@ export default async function HomePage() {
             <p className="text-sm text-muted-foreground">Questions about Lodgira? Get in touch.</p>
           </div>
           <div className="flex flex-col gap-2 text-sm sm:items-end">
-            <a className="font-semibold text-primary underline" href="mailto:lodgirakenya@gmail.com">
-              lodgirakenya@gmail.com
+            <a className="font-semibold text-primary underline" href={`mailto:${SUPPORT_EMAIL}`}>
+              {SUPPORT_EMAIL}
             </a>
-            <a className="font-semibold text-primary underline" href="tel:+254736094379">
-              +254 736 094 379
+            <a className="font-semibold text-primary underline" href={`tel:${SUPPORT_PHONE}`}>
+              {SUPPORT_PHONE_DISPLAY}
             </a>
           </div>
         </section>

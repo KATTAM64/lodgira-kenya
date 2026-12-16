@@ -1,6 +1,7 @@
 import { db, type Listing } from "./store";
 import { findUserById, getPersistentUsers } from "./persistent-users";
 import { getPersistentListing, getPersistentListings } from "./persistent-listings";
+import { getPersistentMessagesForUser } from "./persistent-messages";
 
 export interface SearchParams {
   q?: string;
@@ -56,18 +57,22 @@ export async function allUsers() {
   return [...usersById.values()].sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export function messagesFor(userId: string) {
-  const all = [...db.messages.values()].sort((a, b) => b.createdAt - a.createdAt);
+export async function messagesFor(userId: string) {
+  const persistentMessages = await getPersistentMessagesForUser(userId);
+  const messagesById = new Map([
+    ...db.messages,
+    ...persistentMessages.map((message) => [message.id, message] as const),
+  ]);
+  const all = [...messagesById.values()].sort((a, b) => b.createdAt - a.createdAt);
   return {
     received: all.filter((m) => m.toUserId === userId),
     sent: all.filter((m) => m.fromUserId === userId),
   };
 }
 
-export function unreadCount(userId: string) {
-  let n = 0;
-  for (const m of db.messages.values()) if (m.toUserId === userId && !m.readAt) n++;
-  return n;
+export async function unreadCount(userId: string) {
+  const { received } = await messagesFor(userId);
+  return received.filter((message) => !message.readAt).length;
 }
 
 export async function stats() {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/lib/constants";
 
 export function SiteFooter() {
   return (
@@ -25,12 +25,12 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-primary-foreground/15 py-4 text-center text-xs text-primary-foreground/70">
-        <a href="mailto:lodgirakenya@gmail.com" className="hover:underline">
-          Contact: lodgirakenya@gmail.com
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:underline">
+          Contact: {SUPPORT_EMAIL}
         </a>
         {" · "}
-        <a href="tel:+254736094379" className="hover:underline">
-          +254 736 094 379
+        <a href={`tel:${SUPPORT_PHONE}`} className="hover:underline">
+          {SUPPORT_PHONE_DISPLAY}
         </a>
       </div>
     </footer>

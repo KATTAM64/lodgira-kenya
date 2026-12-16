@@ -49,6 +49,24 @@ alter table public.listings enable row level security;
 revoke all on public.listings from anon, authenticated;
 grant all on public.listings to service_role;
 
+create table if not exists public.messages (
+  id uuid primary key,
+  listing_id uuid not null,
+  from_user_id uuid not null,
+  to_user_id uuid not null,
+  body text not null,
+  created_at bigint not null,
+  read_at bigint
+);
+
+create index if not exists messages_from_user_created_at_idx on public.messages (from_user_id, created_at desc);
+create index if not exists messages_to_user_created_at_idx on public.messages (to_user_id, created_at desc);
+create index if not exists messages_listing_id_idx on public.messages (listing_id);
+
+alter table public.messages enable row level security;
+revoke all on public.messages from anon, authenticated;
+grant all on public.messages to service_role;
+
 insert into storage.buckets (id, name, public)
 values ('listing-photos', 'listing-photos', true)
 on conflict (id) do update set public = true;

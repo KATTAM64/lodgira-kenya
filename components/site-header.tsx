@@ -5,7 +5,7 @@ import { unreadCount } from "@/lib/queries";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
-  const unread = user ? unreadCount(user.id) : 0;
+  const unread = user ? await unreadCount(user.id) : 0;
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">

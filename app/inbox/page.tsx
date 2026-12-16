@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { markRead } from "@/app/actions/messages";
 import { requireUser } from "@/lib/auth";
+import { MessageReplyForm } from "@/components/message-reply-form";
 import { formatDateTime } from "@/lib/format";
 import { getListing, getUser, messagesFor } from "@/lib/queries";
 
@@ -11,7 +12,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
   const user = await requireUser();
   const { tab } = await searchParams;
   const showSent = tab === "sent";
-  const { received, sent } = messagesFor(user.id);
+  const { received, sent } = await messagesFor(user.id);
   const messages = showSent ? sent : received;
   const messageDetails = await Promise.all(
     messages.map(async (message) => ({
@@ -83,16 +84,6 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
                 </div>
                 <p className="whitespace-pre-line leading-relaxed">{m.body}</p>
                 <div className="flex flex-wrap items-center gap-3 text-sm">
-                  {!showSent && other && (
-                    <>
-                      <a href={`mailto:${other.email}`} className="font-medium text-primary underline">
-                        Reply by email
-                      </a>
-                      <a href={`tel:${other.phone}`} className="font-medium text-primary underline">
-                        {`Call ${other.phone}`}
-                      </a>
-                    </>
-                  )}
                   {isUnread ? (
                     <form action={markRead} className="ml-auto">
                       <input type="hidden" name="id" value={m.id} />
@@ -106,6 +97,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
                     </span>
                   )}
                 </div>
+                {!showSent && <MessageReplyForm messageId={m.id} />}
               </li>
             );
           })}

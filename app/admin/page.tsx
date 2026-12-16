@@ -18,8 +18,8 @@ const TABS = [
   { key: "users", label: "Users" },
 ] as const;
 
-function ListingRow({ listing, review }: { listing: Listing; review?: boolean }) {
-  const owner = getUser(listing.ownerId);
+async function ListingRow({ listing, review }: { listing: Listing; review?: boolean }) {
+  const owner = await getUser(listing.ownerId);
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 md:flex-row md:items-center">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -72,8 +72,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   await requireAdmin();
   const { tab: rawTab } = await searchParams;
   const tab = TABS.some((t) => t.key === rawTab) ? (rawTab as (typeof TABS)[number]["key"]) : "pending";
-  const s = stats();
+  const s = await stats();
   const listings = allListings();
+  const users = tab === "users" ? await allUsers() : [];
   const pending = listings.filter((l) => l.status === "pending");
 
   return (
@@ -148,7 +149,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               </tr>
             </thead>
             <tbody>
-              {allUsers().map((u) => (
+              {users.map((u) => (
                 <tr key={u.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3">
                     <p className="font-semibold">{u.name}</p>

@@ -14,12 +14,6 @@ export interface User {
   createdAt: number;
 }
 
-export interface Session {
-  token: string;
-  userId: string;
-  expiresAt: number;
-}
-
 export type ListingStatus = "pending" | "approved" | "rejected";
 export type Availability = "available" | "rented";
 
@@ -70,7 +64,6 @@ export interface Photo {
 
 interface Db {
   users: Map<string, User>;
-  sessions: Map<string, Session>;
   listings: Map<string, Listing>;
   messages: Map<string, Message>;
   photos: Map<string, Photo>;
@@ -84,7 +77,6 @@ export function newId() {
 function createDb(): Db {
   const db: Db = {
     users: new Map(),
-    sessions: new Map(),
     listings: new Map(),
     messages: new Map(),
     photos: new Map(),

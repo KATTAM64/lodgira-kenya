@@ -24,7 +24,7 @@ export default async function ListingPage({ params }: PageProps<"/listings/[id]"
   const isAdmin = viewer?.role === "admin";
   if (!listing || (listing.status !== "approved" && !isOwner && !isAdmin)) notFound();
 
-  const owner = getUser(listing.ownerId);
+  const owner = await getUser(listing.ownerId);
   const details = [
     ["Property type", listing.propertyType],
     ["Bedrooms", listing.bedrooms == null ? "" : listing.bedrooms === 0 ? "Studio" : String(listing.bedrooms)],

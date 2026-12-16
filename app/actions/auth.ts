@@ -9,8 +9,9 @@ import {
   isAdminEmail,
   verifyPassword,
 } from "@/lib/auth";
+import { createPersistentUser, findUserByEmail } from "@/lib/persistent-users";
 import { rateLimit } from "@/lib/rate-limit";
-import { db, newId, type User } from "@/lib/store";
+import { newId, type User } from "@/lib/store";
 
 export interface FormState {
   error?: string;
@@ -39,7 +40,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { name, email, phone, password } = parsed.data;
 
-  const exists = [...db.users.values()].some((u) => u.email === email);
+  const exists = await findUserByEmail(email);
   if (exists) return { error: "An account with this email already exists. Try logging in." };
 
   const user: User = {
@@ -52,7 +53,9 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     suspended: false,
     createdAt: Date.now(),
   };
-  db.users.set(user.id, user);
+  if (!(await createPersistentUser(user))) {
+    return { error: "An account with this email already exists. Try logging in." };
+  }
   await createSession(user.id);
 
   redirect("/dashboard");
@@ -63,7 +66,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const user = [...db.users.values()].find((u) => u.email === email);
+  const user = await findUserByEmail(email);
 
   if (!user || !verifyPassword(password, user.passwordHash)) {
     return { error: "Invalid email or password." };

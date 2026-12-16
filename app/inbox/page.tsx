@@ -13,6 +13,13 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
   const showSent = tab === "sent";
   const { received, sent } = messagesFor(user.id);
   const messages = showSent ? sent : received;
+  const messageDetails = await Promise.all(
+    messages.map(async (message) => ({
+      message,
+      listing: getListing(message.listingId),
+      other: await getUser(showSent ? message.toUserId : message.fromUserId),
+    })),
+  );
   const unread = received.filter((m) => !m.readAt).length;
 
   return (
@@ -51,9 +58,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {messages.map((m) => {
-            const listing = getListing(m.listingId);
-            const other = getUser(showSent ? m.toUserId : m.fromUserId);
+          {messageDetails.map(({ message: m, listing, other }) => {
             const isUnread = !showSent && !m.readAt;
             return (
               <li

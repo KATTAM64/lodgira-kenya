@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Edit user" };
 
 export default async function AdminEditUserPage({ params }: PageProps<"/admin/users/[id]">) {
   await requireAdmin();
-  const user = getUser((await params).id);
+  const user = await getUser((await params).id);
   if (!user) notFound();
   const safe = { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role, suspended: user.suspended, createdAt: user.createdAt };
 

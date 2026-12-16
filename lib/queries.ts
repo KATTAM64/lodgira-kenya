@@ -1,4 +1,5 @@
 import { db, type Listing } from "./store";
+import { findUserById, getPersistentUsers } from "./persistent-users";
 
 export interface SearchParams {
   q?: string;
@@ -39,12 +40,14 @@ export function allListings() {
   return [...db.listings.values()].sort(byNewest);
 }
 
-export function getUser(id: string) {
-  return db.users.get(id) ?? null;
+export async function getUser(id: string) {
+  return db.users.get(id) ?? (await findUserById(id));
 }
 
-export function allUsers() {
-  return [...db.users.values()].sort((a, b) => b.createdAt - a.createdAt);
+export async function allUsers() {
+  const persistentUsers = await getPersistentUsers();
+  const usersById = new Map([...db.users, ...persistentUsers.map((user) => [user.id, user] as const)]);
+  return [...usersById.values()].sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export function messagesFor(userId: string) {
@@ -61,10 +64,10 @@ export function unreadCount(userId: string) {
   return n;
 }
 
-export function stats() {
+export async function stats() {
   const listings = [...db.listings.values()];
   return {
-    users: db.users.size,
+    users: (await allUsers()).length,
     listings: listings.length,
     pending: listings.filter((l) => l.status === "pending").length,
   };
